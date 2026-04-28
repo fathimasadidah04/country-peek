@@ -1,69 +1,139 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import SearchBar from "../components/SearchBar";
 import CountryCard from "../components/CountryCard";
+import FilterBar from "../components/FilterBar";
+import "../styles/App.css";
 
 function Home() {
-  const [query, setQuery] = useState("");
   const [countries, setCountries] = useState([]);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState(null);
+  const [loading, setLoading] =
+    useState(false);
+  const [error, setError] =
+    useState("");
 
-  useEffect(() => {
-    if (!query.trim()) {
+  const [region, setRegion] =
+    useState("All");
+
+  const [sortBy, setSortBy] =
+    useState("");
+
+  async function handleSearch(
+    query
+  ) {
+    if (!query) return;
+
+    setLoading(true);
+    setError("");
+
+    try {
+      const res = await fetch(
+        `https://restcountries.com/v3.1/name/${query}`
+      );
+
+      if (!res.ok) {
+        throw new Error(
+          "Country not found"
+        );
+      }
+
+      const data =
+        await res.json();
+
+      setCountries(data);
+    } catch (err) {
+      setError(err.message);
       setCountries([]);
-      setError(null);
-      return;
+    } finally {
+      setLoading(false);
     }
+  }
 
-    const timer = setTimeout(() => {
-      setLoading(true);
+  const displayed = [
+    ...countries,
+  ]
+    .filter(
+      (country) =>
+        region === "All" ||
+        country.region === region
+    )
+    .sort((a, b) => {
+      if (sortBy === "name") {
+        return a.name.common.localeCompare(
+          b.name.common
+        );
+      }
 
-      fetch(`https://restcountries.com/v3.1/name/${query}`)
-        .then((res) => {
-          if (!res.ok) throw new Error("Not found");
-          return res.json();
-        })
-        .then((data) => {
-          setCountries(data);
-          setError(null);
-        })
-        .catch(() => {
-          setCountries([]);
-          setError("No countries found.");
-        })
-        .finally(() => setLoading(false));
-    }, 400);
+      if (
+        sortBy ===
+        "population"
+      ) {
+        return (
+          b.population -
+          a.population
+        );
+      }
 
-    return () => clearTimeout(timer);
-  }, [query]);
+      return 0;
+    });
 
   return (
     <div className="home">
-      <SearchBar query={query} onQueryChange={setQuery} />
+      <SearchBar
+        onSearch={
+          handleSearch
+        }
+      />
 
-      {/* Loading */}
-      {loading && <p className="home__status">Loading...</p>}
+      <FilterBar
+        region={region}
+        onRegionChange={
+          setRegion
+        }
+        sortBy={sortBy}
+        onSortChange={
+          setSortBy
+        }
+      />
 
-      {/* Error */}
+      {loading && (
+        <p>Loading...</p>
+      )}
+
       {error && (
-        <p className="home__status home__status--error">{error}</p>
+        <p>{error}</p>
       )}
 
-      {/* Results */}
-      {!loading && !error && countries.length > 0 && (
-        <div className="cards-grid">
-          {countries.map((country) => (
-            <CountryCard key={country.cca3} country={country} />
-          ))}
-        </div>
-      )}
+      {!loading &&
+        displayed.length >
+          0 && (
+          <div className="cards-grid">
+            {displayed.map(
+              (
+                country
+              ) => (
+                <CountryCard
+                  key={
+                    country.cca3
+                  }
+                  country={
+                    country
+                  }
+                />
+              )
+            )}
+          </div>
+        )}
 
-      {/* Empty state */}
-      {!loading && !error && countries.length === 0 && !query && (
-        <p className="home__status">
-          Start searching to explore countries.
-        </p>
-      )}
+      {!loading &&
+        countries.length ===
+          0 &&
+        !error && (
+          <p className="empty-text">
+            Search for a
+            country to
+            begin.
+          </p>
+        )}
     </div>
   );
 }

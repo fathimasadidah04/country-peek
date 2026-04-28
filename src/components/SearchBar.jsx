@@ -1,14 +1,35 @@
-function SearchBar({ query, onQueryChange }) {
+import { useState } from "react";
+
+function SearchBar({ onSearch }) {
+  const [query, setQuery] = useState("");
+
+  function handleSubmit(e) {
+    e.preventDefault();
+    onSearch(query);
+  }
+
   return (
-    <div className="search-bar">
+    <form
+      className="search-bar"
+      onSubmit={handleSubmit}
+    >
       <input
         type="text"
-        className="search-bar__input"
+        placeholder="Search countries..."
         value={query}
-        onChange={(e) => onQueryChange(e.target.value)}
-        placeholder="Search for a country..."
+        onChange={(e) =>
+          setQuery(e.target.value)
+        }
+        className="search-bar__input"
       />
-    </div>
+
+      <button
+        type="submit"
+        className="search-bar__button"
+      >
+        Search
+      </button>
+    </form>
   );
 }
 
