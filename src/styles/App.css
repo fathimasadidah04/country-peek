@@ -1,0 +1,25 @@
+.country-page {
+  max-width: 1000px;
+  margin: auto;
+  padding: 20px;
+}
+
+.back-btn {
+  padding: 10px 20px;
+  background: royalblue;
+  color: white;
+  border: none;
+  cursor: pointer;
+  margin-bottom: 20px;
+}
+
+.country-page__layout {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 30px;
+}
+
+.country-page__flag {
+  width: 100%;
+  border-radius: 10px;
+}

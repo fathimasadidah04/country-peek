@@ -1,0 +1,10 @@
+.search-bar {
+  margin-top: 20px;
+}
+
+.search-bar__input {
+  padding: 10px;
+  width: 250px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
