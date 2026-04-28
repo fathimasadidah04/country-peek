@@ -1,0 +1,47 @@
+:root {
+  --bg: #f4f6f8;
+  --text: #222;
+  --card-bg: white;
+  --header-bg: white;
+}
+
+[data-theme="dark"] {
+  --bg: #111827;
+  --text: white;
+  --card-bg: #1f2937;
+  --header-bg: #0f172a;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+}
+
+.card,
+.country-page,
+.search-bar input,
+.filter-bar select {
+  background: var(--card-bg);
+  color: var(--text);
+}
+
+.header {
+  background: var(--header-bg);
+}
+
+.filter-bar {
+  display: flex;
+  gap: 15px;
+  margin: 20px;
+}
+
+.filter-bar select,
+.theme-toggle {
+  padding: 10px;
+  border-radius: 8px;
+  border: none;
+}
+
+.theme-toggle {
+  cursor: pointer;
+}
